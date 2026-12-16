@@ -30,3 +30,7 @@ See [credits](CREDITS.md), [rights](LICENSES.md) and [review](docs/PORTFOLIO_REV
 Read the [public project overview](https://combustrrr.github.io/project-overviews/break-reminder/) or use the
 [QR card and downloadable summary](docs/portfolio/README.md). Source-code
 visibility, application licences and third-party rights remain unchanged.
+
+## Open-source licence
+
+Original application code is [MIT licensed](LICENSE). External platform components and the cited AOA reminder convention retain their own ownership and terms; see [LICENSES.md](LICENSES.md).

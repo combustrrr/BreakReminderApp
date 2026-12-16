@@ -1,3 +1,15 @@
-# Rights and licence boundaries
+# Licence and acknowledgements
 
-No standalone application code licence was found in the original default branch. Public visibility alone does not grant an open-source licence, and this review does not invent a new grant. Python/Tkinter/winsound and linked AOA material retain their own rights. The AOA reminder convention is cited, not claimed as original or copied as an illustration.
+The original BreakReminderApp desktop code and project documentation are MIT
+licensed by Sarthak Kulkarni; see LICENSE. AI-assisted development remains
+described in CREDITS.md; no third-party framework or health recommendation is
+claimed as an original invention.
+
+Python, Tkinter/Tcl/Tk and winsound retain their upstream terms. The American
+Optometric Association's 20-20-20 reminder convention is cited as background;
+the AOA article, illustrations, trademarks and other external material are not
+relicensed or bundled under this project's MIT grant. No clinical benefit is
+claimed. No AOA text or image needs to be copied to run the app.
+
+AOA source: https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome
+Python licence: https://docs.python.org/3/license.html
