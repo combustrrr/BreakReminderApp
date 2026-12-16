@@ -5,6 +5,6 @@ Sarthak Kulkarni: project direction, development and integration/review. AI-assi
 - [Public desktop source and history](https://github.com/combustrrr/BreakReminderApp)
 - [Python Tkinter](https://docs.python.org/3/library/tkinter.html)
 - [Python winsound (Windows)](https://docs.python.org/3/library/winsound.html)
-- [American Optometric Association ? source of reminder convention](https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome)
+- [American Optometric Association - source of reminder convention](https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome)
 
 External libraries, models, datasets and methods belong to their creators. Links are acknowledgements, not endorsements or implied redistribution permission.
