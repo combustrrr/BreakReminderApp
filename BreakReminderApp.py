@@ -1,6 +1,7 @@
 import time
-import threading
 import winsound
+from pathlib import Path
+from tkinter import messagebox
 from tkinter import Tk, Label, Button, Toplevel, Entry
 import json
 
@@ -12,12 +13,16 @@ class BreakReminderApp:
     def __init__(self, master):
         self.master = master
         self.master.title("CVS Reminder")
-        self.master.geometry("300x150")
+        self.master.geometry("320x320")
         self.master.resizable(False, False)
 
         # Timer state attributes
         self.running = False
-        self.timer_thread = None
+        self.timer_id = None
+        self.deadline = None
+        self.remaining_ms = None
+        self.interval_ms = DEFAULT_INTERVAL * 60000
+        self.reminder_window = None
 
         # UI setup
         self.setup_ui()
@@ -50,46 +55,74 @@ class BreakReminderApp:
                                     fg="white", state="disabled")
         self.resume_button.pack(pady=5)
 
+    def _interval(self):
+        value = int(self.interval_entry.get())
+        if not 1 <= value <= 240:
+            raise ValueError("Interval must be 1 to 240 minutes")
+        return value
+
+    def _cancel(self):
+        if self.timer_id is not None:
+            self.master.after_cancel(self.timer_id)
+            self.timer_id = None
+
+    def _schedule(self, delay):
+        self._cancel()
+        self.deadline = time.monotonic() + delay / 1000
+        self.timer_id = self.master.after(delay, self._tick)
+
+    def _tick(self):
+        self.timer_id = None
+        if self.running:
+            self.show_reminder()
+            self._schedule(self.interval_ms)
+
     def start_timer(self):
-        if not self.running:
-            self.running = True
-            self.start_button.config(state="disabled")
-            self.stop_button.config(state="normal")
-            self.pause_button.config(state="normal")
-            self.resume_button.config(state="disabled")
-            self.timer_thread = threading.Thread(target=self.run_timer)
-            self.timer_thread.daemon = True
-            self.timer_thread.start()
+        if self.running or self.remaining_ms is not None:
+            return
+        try:
+            self.interval_ms = self._interval() * 60000
+        except ValueError:
+            messagebox.showerror("Invalid interval", "Enter a whole number from 1 to 240 minutes.")
+            return
+        self.running = True
+        self.start_button.config(state="disabled")
+        self.stop_button.config(state="normal")
+        self.pause_button.config(state="normal")
+        self.resume_button.config(state="disabled")
+        self._schedule(self.interval_ms)
 
     def stop_timer(self):
         self.running = False
+        self._cancel()
+        self.remaining_ms = None
         self.start_button.config(state="normal")
         self.stop_button.config(state="disabled")
         self.pause_button.config(state="disabled")
         self.resume_button.config(state="disabled")
 
     def pause_timer(self):
+        if not self.running:
+            return
+        self.remaining_ms = max(1, int((self.deadline - time.monotonic()) * 1000))
         self.running = False
+        self._cancel()
         self.pause_button.config(state="disabled")
         self.resume_button.config(state="normal")
 
     def resume_timer(self):
+        if self.running or self.remaining_ms is None:
+            return
+        delay, self.remaining_ms = self.remaining_ms, None
         self.running = True
         self.resume_button.config(state="disabled")
         self.pause_button.config(state="normal")
-        self.timer_thread = threading.Thread(target=self.run_timer)
-        self.timer_thread.daemon = True
-        self.timer_thread.start()
-
-    def run_timer(self):
-        interval = int(self.interval_entry.get()) * 60
-        while self.running:
-            time.sleep(interval)
-            if self.running:
-                self.master.after(0, self.show_reminder)
+        self._schedule(delay)
 
     def show_reminder(self):
-        reminder_window = Toplevel(self.master)
+        if self.reminder_window is not None and self.reminder_window.winfo_exists():
+            return
+        reminder_window = self.reminder_window = Toplevel(self.master)
         reminder_window.title("Time for a Break!")
         reminder_window.geometry("400x300")
         reminder_window.resizable(False, False)
@@ -102,32 +135,44 @@ class BreakReminderApp:
                                 font=("Arial", 14), fg="blue")
         countdown_label.pack()
 
-        def countdown():
-            for i in range(DEFAULT_COUNTDOWN_DURATION, 0, -1):
-                countdown_label.config(text=f"{i} seconds remaining")
-                reminder_window.update()
-                time.sleep(1)
-            reminder_window.destroy()
+        def countdown(seconds=DEFAULT_COUNTDOWN_DURATION):
+            if not reminder_window.winfo_exists():
+                return
+            if seconds <= 0:
+                reminder_window.destroy()
+                return
+            countdown_label.config(text=f"{seconds} seconds remaining")
+            reminder_window.after(1000, countdown, seconds - 1)
 
-        self.master.after(0, countdown)
-        winsound.Beep(1000, 500)
+        countdown()
+        winsound.MessageBeep()
 
     def save_settings(self):
-        settings = {"interval": self.interval_entry.get()}
-        with open("settings.json", "w") as f:
+        try:
+            settings = {"interval": str(self._interval())}
+        except ValueError:
+            return
+        with Path(__file__).with_name("settings.json").open("w", encoding="utf-8") as f:
             json.dump(settings, f)
 
     def load_settings(self):
         try:
-            with open("settings.json", "r") as f:
+            with Path(__file__).with_name("settings.json").open(encoding="utf-8") as f:
                 settings = json.load(f)
+                interval = int(settings["interval"])
+                if not 1 <= interval <= 240:
+                    return
                 self.interval_entry.delete(0, "end")
-                self.interval_entry.insert(0, settings["interval"])
-        except FileNotFoundError:
+                self.interval_entry.insert(0, str(interval))
+        except (OSError, ValueError, KeyError, TypeError):
             pass
 
     def on_close(self):
-        self.save_settings()
+        self.stop_timer()
+        try:
+            self.save_settings()
+        except OSError:
+            pass
         self.master.destroy()
 
 
