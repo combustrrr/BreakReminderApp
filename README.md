@@ -24,3 +24,9 @@ python -m unittest test_timer -q
 Uses only Python standard-library modules. No pip dependency or cloud credential is required. `settings.json` stores only the interval beside the script. Sound uses Windows winsound. The interval field is in minutes (1?240).
 
 See [credits](CREDITS.md), [rights](LICENSES.md) and [review](docs/PORTFOLIO_REVIEW.md).
+
+## Public project overview and QR card
+
+Read the [public project overview](https://combustrrr.github.io/project-overviews/break-reminder/) or use the
+[QR card and downloadable summary](docs/portfolio/README.md). Source-code
+visibility, application licences and third-party rights remain unchanged.
