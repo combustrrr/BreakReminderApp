@@ -1,5 +1,7 @@
 # BreakReminderApp - Windows Desktop Break Timer
 
+**Original application code: MIT.** Python/Tkinter components and the externally cited AOA reminder convention retain separate ownership; see [LICENSES.md](LICENSES.md).
+
 Built a small Windows desktop utility that prompts screen users to take periodic breaks through a popup, countdown and system sound.
 
 The Python/Tkinter application provides a configurable 1-240-minute interval, Start/Stop/Pause/Resume controls and local JSON persistence for the interval. Timer callbacks now run through Tkinter's event loop, with cancellation on pause/stop and a nonblocking reminder countdown. This removes the earlier duplicate-thread behavior after repeated pause/resume.
